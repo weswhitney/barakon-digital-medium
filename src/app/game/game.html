@@ -1,4 +1,4 @@
-<div class="game-container" [style.background-image]="'url(assets/images/art.png)'">
+<div class="game-container" [style.background-image]="'url(assets/images/Vector.png)'">
   <!-- Keys -->
   <div class="keys-container">
     @for (key of keysToShow(); track key) {
@@ -73,6 +73,10 @@
       &#x25BC;
     </button>
   </div>
+  <!-- Info Sign -->
+  @if (!isDialogOpen()) {
+    <img [src]="infoSignImageUrl()" alt="Info Sign" class="info-sign" />
+  }
   <!-- Dialog Box -->
   @if (isDialogOpen()) {
     <div class="dialog-overlay" (click)="closeDialog()">

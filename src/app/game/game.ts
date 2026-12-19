@@ -6,6 +6,7 @@ interface Point {
   x: number;
   y: number;
 }
+
 interface Destination {
   id: string;
   name: string;
@@ -13,6 +14,7 @@ interface Destination {
   videoUrl: string;
   display: string;
 }
+
 interface RoadSegment {
   id: string;
   orientation: 'horizontal' | 'vertical';
@@ -41,6 +43,7 @@ const PALM_TREE_X = LEFT_X;
 const RED_DOOR_X = LEFT_X; // Aligned with Palm Tree for a straight vertical path
 const VOLCANO_X = RIGHT_X;
 const CASTLE_X = RIGHT_X;
+
 const BOTTOM_Y = 0.6;
 const TOP_Y = 0.2;
 const RED_DOOR_Y = TOP_Y;
@@ -51,6 +54,7 @@ const CASTLE_Y = 0.7;
 
 // 2. GAME DATA CONSTANTS
 const STARTING_POINT: Point = { x: START_X, y: START_Y };
+
 const DESTINATIONS: Destination[] = [
   {
     id: 'd1',
@@ -167,6 +171,21 @@ export class Game {
   safeVideoUrl = signal<SafeResourceUrl | null>(null);
   pressedKeys = signal<Set<string>>(new Set());
 
+  infoSignImageUrl = computed(() => {
+    const activeDest = this.activeDestination();
+    if (this.allKeysCollected() && this.showMascot()) {
+      return 'assets/images/congrats-sign.png';
+    } else if (!activeDest) {
+      return 'assets/images/welcome-placeholder.png';
+    } else if (activeDest.name === 'Castle') {
+      return this.allKeysCollected()
+        ? 'assets/images/castle-sign.png'
+        : 'assets/images/entry-denied-sign.png';
+    } else {
+      return 'assets/images/shed-sign.png';
+    }
+  });
+
   private sanitizer = inject(DomSanitizer);
 
   constructor() {
@@ -178,6 +197,7 @@ export class Game {
         this.safeVideoUrl.set(null);
       }
     });
+
     this.gameLoop();
   }
 
@@ -217,6 +237,7 @@ export class Game {
   // 5. COMPUTED SIGNALS (DERIVED STATE)
   characterXPercent = computed(() => this.characterPosition().x * 100);
   characterYPercent = computed(() => this.characterPosition().y * 100);
+
   activeDestination = computed<Destination | null>(() => {
     const pos = this.characterPosition();
     for (const dest of this.destinations()) {
